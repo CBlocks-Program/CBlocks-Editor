@@ -1,0 +1,11 @@
+{
+  "name": "cblocks",
+  "version": "1.0.0",
+  "description": "Simple Interface. Full C Power. — 日本語ブロック＆双方向Cコード同期・ブラウザ内WASM実行対応のC言語統合開発環境",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start": "python tools/serve.py --port 8765",
+    "test": "node --test tests/*.test.js"
+  }
+}
