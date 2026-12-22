@@ -1,0 +1,559 @@
+/**
+ * CBlocks Scratch 3.0 スタイル パズルブロック CSS
+ * Note: Block silhouettes, rounded hat domes, puzzle tabs, stadium pills, and hexagonal
+ * boolean sockets are inspired by Scratch 3.0 / scratch-blocks (Apache-2.0 License).
+ */
+
+.block-toolbox {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  block-size: 100%;
+  min-block-size: 0;
+}
+
+.block-toolbox.toolbox-trash-active {
+  outline: 3px dashed #ef4444;
+  outline-offset: -3px;
+}
+.block-toolbox.toolbox-trash-active::after {
+  content: "🗑 パレットに戻して削除（ペアは両方消えます）";
+  position: absolute;
+  inset: 10px;
+  display: grid;
+  place-items: center;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(239, 68, 68, 0.9);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 800;
+  text-align: center;
+  z-index: 20;
+  pointer-events: none;
+}
+
+.palette-pair-tip {
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1.5px solid #f59e0b;
+  background: light-dark(#fef9c3, #3b2f0b);
+  color: light-dark(#713f12, #fde68a);
+  font-size: 11px;
+  line-height: 1.45;
+  font-weight: 600;
+}
+
+.toolbox-search-wrap {
+  padding: 6px 8px;
+  border-block-end: 1px solid var(--border);
+  flex: none;
+  background: var(--bg-panel);
+}
+.toolbox-search {
+  inline-size: 100%;
+  padding: 6px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 999px;
+  background: var(--bg-input);
+  font-size: 12px;
+}
+.toolbox-search:focus {
+  border-color: var(--accent);
+}
+
+.toolbox-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: 112px minmax(0, 1fr);
+  min-block-size: 0;
+}
+
+.category-rail {
+  border-inline-end: 1px solid var(--border);
+  background: var(--bg-panel);
+  overflow-y: auto;
+  padding: 5px 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.cat-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 7px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--fg-secondary);
+  font-size: 11px;
+  font-weight: 600;
+  text-align: start;
+  cursor: pointer;
+  line-height: 1.25;
+}
+.cat-btn:hover {
+  background: var(--bg-hover);
+  color: var(--fg-primary);
+}
+.cat-btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  color: var(--fg-primary);
+}
+.cat-dot {
+  inline-size: 16px;
+  block-size: 16px;
+  border-radius: 50%;
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  font-size: 10px;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+}
+
+.palette-items {
+  overflow-y: auto;
+  padding: 9px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: light-dark(#f9fbfd, #121822);
+}
+
+.palette-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 6px;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  color: #fff;
+  cursor: grab;
+  text-align: start;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 3px rgba(0, 0, 0, 0.14);
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.palette-item::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -5px;
+  inset-inline-start: 16px;
+  inline-size: 24px;
+  block-size: 5px;
+  background: inherit;
+  border: 1px solid rgba(0, 0, 0, 0.16);
+  border-block-start: none;
+  border-end-start-radius: 5px;
+  border-end-end-radius: 5px;
+  pointer-events: none;
+}
+.palette-item:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+.palette-item:active {
+  cursor: grabbing;
+}
+.palette-item-title {
+  font-weight: 700;
+  font-size: 12px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+}
+.palette-item-sub {
+  font-size: 10px;
+  opacity: 0.88;
+  font-family: var(--font-mono);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.palette-item-std {
+  display: inline-block;
+  margin-inline-start: 4px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 9px;
+  background: rgba(255, 255, 255, 0.26);
+}
+
+/* ワークスペースキャンバス (Scratch風の明るいドット方眼) */
+.block-canvas-viewport {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: auto;
+  background-color: light-dark(#f2f6fb, #0e1420);
+  background-image: radial-gradient(color-mix(in srgb, var(--fg-muted) 28%, transparent) 1.2px, transparent 1.2px);
+  background-size: 22px 22px;
+  padding: 18px 20px;
+}
+
+.block-canvas-inner {
+  transform-origin: top left;
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  min-inline-size: 100%;
+  padding-block-end: 140px;
+}
+
+.block-empty-state {
+  padding: 28px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 14px;
+  text-align: center;
+  color: var(--fg-secondary);
+  background: var(--bg-panel);
+  max-inline-size: 520px;
+}
+
+/* ブロック本体 (Scratch風パズルピース: Hat / Stack / C / Cap) */
+.cblock-wrap {
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+
+.cblock {
+  --blk-color: var(--cat-basic);
+  --blk-border: color-mix(in srgb, var(--blk-color) 76%, #000);
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-radius: 6px;
+  border: 1.5px solid var(--blk-border);
+  background: var(--blk-color);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22), 0 2px 3px rgba(0, 0, 0, 0.14);
+  max-inline-size: 100%;
+  transition: box-shadow 0.1s ease, filter 0.1s ease;
+}
+
+/* 凸タブ (下側: stack / c / hat) */
+.cblock[data-shape="stack"]::after,
+.cblock[data-shape="c"]::after {
+  content: "";
+  position: absolute;
+  inset-block-end: -6px;
+  inset-inline-start: 18px;
+  inline-size: 28px;
+  block-size: 6px;
+  background: var(--blk-color);
+  border: 1.5px solid var(--blk-border);
+  border-block-start: none;
+  border-end-start-radius: 6px;
+  border-end-end-radius: 6px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* 凹ノッチ (上側: stack / c / cap) */
+.cblock[data-shape="stack"]::before,
+.cblock[data-shape="c"]::before,
+.cblock[data-shape="cap"]::before {
+  content: "";
+  position: absolute;
+  inset-block-start: -1px;
+  inset-inline-start: 19px;
+  inline-size: 26px;
+  block-size: 4px;
+  background: rgba(255, 255, 255, 0.22);
+  border-end-start-radius: 4px;
+  border-end-end-radius: 4px;
+  pointer-events: none;
+}
+
+/* Hat ブロック (Scratchの特徴的なドーム型スタートブロック) */
+.cblock[data-shape="hat"] {
+  border-start-start-radius: 26px 18px;
+  border-start-end-radius: 26px 18px;
+  margin-block-start: 10px;
+}
+.cblock[data-shape="hat"] > .cblock-head {
+  padding-block-start: 10px;
+  padding-block-end: 8px;
+}
+
+/* Cap ブロック (return / break / continue: 下フラット) */
+.cblock[data-shape="cap"] {
+  border-end-start-radius: 10px;
+  border-end-end-radius: 10px;
+}
+
+.cblock[data-selected="true"] {
+  outline: 3.5px solid #facc15;
+  outline-offset: 2px;
+  z-index: 5;
+  box-shadow: 0 6px 18px rgba(250, 204, 21, 0.35);
+}
+
+.cblock.is-pair-partner {
+  outline: 3px dashed #fde047;
+  outline-offset: 2px;
+  z-index: 6;
+  box-shadow: 0 0 14px rgba(250, 204, 21, 0.58);
+}
+
+.cblock[data-has-diag="error"] {
+  border-color: #ff2d2d;
+  box-shadow: 0 0 0 2.5px rgba(239, 68, 68, 0.65);
+}
+.cblock[data-has-diag="warning"] {
+  box-shadow: 0 0 0 2.5px rgba(245, 158, 11, 0.65);
+}
+
+.cblock.dragging {
+  opacity: 0.72;
+  transform: scale(1.015);
+}
+
+/* ヘッダー全体からScratch風にドラッグ可能 */
+.cblock-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding: 6px 10px;
+  min-block-size: 38px;
+  cursor: grab;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.22);
+}
+.cblock-head:active {
+  cursor: grabbing;
+}
+
+.cblock-label {
+  font-weight: 700;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.cblock-phrase {
+  font-weight: 700;
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+/* 白い丸みのある入力ピル (Scratch stadium pill) */
+.cblock-input {
+  padding: 3px 9px;
+  min-inline-size: 40px;
+  max-inline-size: 210px;
+  border: 1.5px solid rgba(0, 0, 0, 0.16);
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1e293b;
+  font-size: 12.5px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  text-shadow: none;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+}
+.cblock-input:focus {
+  outline: 2.5px solid #facc15;
+}
+
+/* 六角形の条件スロット (Scratch boolean hexagon) */
+.cblock-bool-socket {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 10px;
+  background: rgba(0, 0, 0, 0.18);
+  clip-path: polygon(10px 0%, calc(100% - 10px) 0%, 100% 50%, calc(100% - 10px) 100%, 10px 100%, 0% 50%);
+}
+.cblock-bool-socket .cblock-input {
+  background: rgba(255, 255, 255, 0.94);
+  padding: 2px 8px;
+  border-radius: 999px;
+  border: none;
+}
+
+.cblock-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+  background: rgba(0, 0, 0, 0.22);
+  color: #f8fafc;
+  text-shadow: none;
+}
+
+.cblock-chip-pair {
+  background: #fde047;
+  color: #1e293b;
+  font-weight: 800;
+  font-family: var(--font-ui);
+  border: 1px solid rgba(0, 0, 0, 0.22);
+  cursor: pointer;
+}
+.cblock-chip-pair:hover {
+  filter: brightness(1.05);
+}
+
+.cblock-chip-raw {
+  background: #f97316;
+  color: #fff;
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.cblock-chip-diag-err {
+  background: #ef4444;
+  color: #fff;
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.cblock-chip-diag-warn {
+  background: #facc15;
+  color: #1e293b;
+  font-weight: 700;
+  font-family: var(--font-ui);
+}
+
+.cblock-color-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.cblock-color-swatch {
+  inline-size: 15px;
+  block-size: 15px;
+  border-radius: 50%;
+  border: 1.5px solid #fff;
+  display: inline-block;
+}
+
+.cblock-head-actions {
+  margin-inline-start: auto;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.cblock-mini-btn {
+  inline-size: 22px;
+  block-size: 22px;
+  border: none;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.18);
+  color: #fff;
+  cursor: pointer;
+  font-size: 12px;
+  padding: 0;
+  display: inline-grid;
+  place-items: center;
+}
+.cblock-mini-btn:hover {
+  background: rgba(0, 0, 0, 0.38);
+}
+.cblock-mini-del:hover {
+  background: #ef4444;
+}
+
+/* C型コンテナ (太い左背骨 + 内部スロット + 下部キャップバー) */
+.cblock-body {
+  margin-inline-start: 14px;
+  margin-inline-end: 0;
+  margin-block-end: 0;
+  padding: 7px 9px 10px;
+  border-start-start-radius: 6px;
+  border-end-start-radius: 6px;
+  background: light-dark(rgba(255, 255, 255, 0.92), rgba(14, 20, 32, 0.9));
+  color: var(--fg-primary);
+  display: flex;
+  flex-direction: column;
+  gap: 0px;
+  min-block-size: 38px;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.14);
+}
+
+.cblock-body.drop-active {
+  outline: 2.5px dashed var(--accent);
+  outline-offset: -2px;
+  background: color-mix(in srgb, var(--accent-soft) 80%, transparent);
+}
+
+.cblock-body-label {
+  font-size: 11.5px;
+  font-weight: 800;
+  color: #fff;
+  padding: 4px 12px 3px;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.2);
+}
+
+.cblock-c-foot {
+  block-size: 12px;
+  background: var(--blk-color);
+  border-end-start-radius: 5px;
+  border-end-end-radius: 5px;
+}
+
+.cblock-slot-placeholder {
+  font-size: 11.5px;
+  color: var(--fg-muted);
+  padding: 6px 10px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 6px;
+  text-align: center;
+}
+
+.cblock-raw-preview {
+  margin: 0 8px 8px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-x: auto;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.drop-line-root {
+  block-size: 5px;
+  border-radius: 999px;
+  background: transparent;
+  margin-block: 0px;
+  position: relative;
+  z-index: 3;
+}
+.drop-line-root.drop-active {
+  background: #facc15;
+  block-size: 6px;
+  box-shadow: 0 0 8px rgba(250, 204, 21, 0.7);
+}
+
+.root-drop-zone {
+  margin-block-start: 14px;
+  min-block-size: 56px;
+  border: 2px dashed var(--border-strong);
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  color: var(--fg-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.root-drop-zone.drop-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
