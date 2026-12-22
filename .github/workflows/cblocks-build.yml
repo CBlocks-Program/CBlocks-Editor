@@ -1,0 +1,140 @@
+name: CBlocks Build Backend
+
+# CBlocks エディタから workflow_dispatch で呼び出せるビルドバックエンド。
+# project_dir には CBlocks の ZIP 書き出し構造 (src/*.c, include/*.h) を置きます。
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "ビルドターゲット"
+        required: true
+        default: "baremetal-riscv64"
+        type: choice
+        options:
+          - wasm-emscripten
+          - wasm-clang-wasi
+          - linux-gcc
+          - windows-mingw
+          - baremetal-riscv64
+      project_dir:
+        description: "プロジェクトのディレクトリ"
+        required: true
+        default: "examples/hello"
+      c_std:
+        description: "C標準 (c11 / c17 / c23)"
+        required: true
+        default: "c17"
+  push:
+    paths:
+      - ".github/workflows/cblocks-build.yml"
+      - "baremetal/**"
+      - "examples/**"
+
+permissions:
+  contents: read
+
+env:
+  TARGET: ${{ inputs.target || 'baremetal-riscv64' }}
+  PROJECT: ${{ inputs.project_dir || (inputs.target == '' && 'examples/baremetal') || 'examples/baremetal' }}
+  STD: ${{ inputs.c_std || 'c17' }}
+
+jobs:
+  wasm-emscripten:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'wasm-emscripten') || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: mymindstorm/setup-emsdk@v14
+      - name: Emscripten (clang -> WebAssembly)
+        run: |
+          P="${{ inputs.project_dir || 'examples/hello' }}"
+          mkdir -p dist
+          emcc -std=${STD} -O2 -I"$P/include" $(find "$P/src" -name '*.c') \
+            -sENVIRONMENT=web,node -sALLOW_MEMORY_GROWTH=1 -o dist/app.js
+          node dist/app.js | tee dist/run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cblocks-wasm-emscripten
+          path: dist/
+
+  wasm-clang-wasi:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'wasm-clang-wasi' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: bytecodealliance/actions/wasmtime/setup@v1
+      - name: wasi-sdk (clang --target=wasm32-wasi)
+        run: |
+          curl -sSL -o wasi-sdk.tgz https://github.com/WebAssembly/wasi-sdk/releases/download/wasi-sdk-24/wasi-sdk-24.0-x86_64-linux.tar.gz
+          tar xf wasi-sdk.tgz
+          SDK="$PWD/wasi-sdk-24.0-x86_64-linux"
+          P="${{ inputs.project_dir }}"
+          mkdir -p dist
+          "$SDK/bin/clang" --sysroot="$SDK/share/wasi-sysroot" -std=${STD} -O2 -I"$P/include" \
+            $(find "$P/src" -name '*.c') -o dist/app.wasm
+          wasmtime dist/app.wasm | tee dist/run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cblocks-wasm-clang-wasi
+          path: dist/
+
+  linux-gcc:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'linux-gcc' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          P="${{ inputs.project_dir }}"
+          mkdir -p dist
+          gcc -std=${STD} -O2 -Wall -Wextra -I"$P/include" $(find "$P/src" -name '*.c') -o dist/app-linux -lm
+          ./dist/app-linux | tee dist/run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cblocks-linux
+          path: dist/
+
+  windows-mingw:
+    if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'windows-mingw' }}
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - shell: bash
+        run: |
+          P="${{ inputs.project_dir }}"
+          mkdir -p dist
+          gcc -std=${STD} -O2 -Wall -Wextra -I"$P/include" $(find "$P/src" -name '*.c') -o dist/app.exe -lm
+          ./dist/app.exe | tee dist/run.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cblocks-windows
+          path: dist/
+
+  # 完全ベアメタル: OS・標準ライブラリなしの freestanding C を RISC-V 64bit (QEMU virt) の実機相当環境で実行
+  baremetal-riscv64:
+    if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'baremetal-riscv64') || github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install clang / lld / QEMU
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang lld qemu-system-misc
+      - name: Build freestanding kernel
+        run: |
+          P="${{ inputs.project_dir || 'examples/baremetal' }}"
+          mkdir -p dist
+          CF="--target=riscv64-unknown-elf -march=rv64imac -mabi=lp64 -mcmodel=medany -ffreestanding -fno-builtin -fno-stack-protector -nostdlib -O2 -Wall -Wextra -std=${STD}"
+          clang $CF -isystem baremetal/rt/include -I"$P/include" \
+            baremetal/rt/crt0.S baremetal/rt/rt.c $(find "$P/src" -name '*.c') \
+            -fuse-ld=lld -Wl,-T,baremetal/rt/linker.ld -Wl,--gc-sections -o dist/kernel.elf
+          llvm-objdump -h dist/kernel.elf || true
+      - name: Run on bare-metal RISC-V (QEMU virt, no OS)
+        run: |
+          set +e
+          timeout 30 qemu-system-riscv64 -machine virt -m 128M -nographic -bios none -kernel dist/kernel.elf | tee dist/run.log
+          echo "qemu exit: ${PIPESTATUS[0]}" | tee -a dist/run.log
+          { echo '### Bare-metal output'; echo '```'; cat dist/run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cblocks-baremetal-riscv64
+          path: dist/
