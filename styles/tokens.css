@@ -1,0 +1,223 @@
+/**
+ * CBlocks スタイル設計トークン
+ * Modern Web Guidance準拠: color-scheme + light-dark() + prefers-color-scheme フォールバック
+ */
+
+:root {
+  color-scheme: light dark;
+
+  /* ベース背景・サーフェス */
+  --bg-app-light: #eef2f6;
+  --bg-app-dark: #0e131b;
+  --bg-panel-light: #ffffff;
+  --bg-panel-dark: #151c27;
+  --bg-panel-alt-light: #f6f8fb;
+  --bg-panel-alt-dark: #1a2332;
+  --bg-canvas-light: #f0f4f9;
+  --bg-canvas-dark: #0b1018;
+  --bg-input-light: #f8fafc;
+  --bg-input-dark: #0f1621;
+  --bg-hover-light: #e7eef6;
+  --bg-hover-dark: #232f42;
+
+  --bg-app: var(--bg-app-light);
+  --bg-panel: var(--bg-panel-light);
+  --bg-panel-alt: var(--bg-panel-alt-light);
+  --bg-canvas: var(--bg-canvas-light);
+  --bg-input: var(--bg-input-light);
+  --bg-hover: var(--bg-hover-light);
+
+  /* テキスト */
+  --fg-primary-light: #132033;
+  --fg-primary-dark: #e6edf7;
+  --fg-secondary-light: #44566c;
+  --fg-secondary-dark: #9fb0c8;
+  --fg-muted-light: #64748b;
+  --fg-muted-dark: #74859d;
+
+  --fg-primary: var(--fg-primary-light);
+  --fg-secondary: var(--fg-secondary-light);
+  --fg-muted: var(--fg-muted-light);
+
+  /* 境界線・アクセント */
+  --border-light: #d0dae6;
+  --border-dark: #273449;
+  --border-strong-light: #b2c2d6;
+  --border-strong-dark: #384a66;
+  --accent-light: #1a56db;
+  --accent-dark: #58a6ff;
+  --accent-soft-light: #e1edff;
+  --accent-soft-dark: #173054;
+  --accent-fg-light: #ffffff;
+  --accent-fg-dark: #071321;
+
+  --border: var(--border-light);
+  --border-strong: var(--border-strong-light);
+  --accent: var(--accent-light);
+  --accent-soft: var(--accent-soft-light);
+  --accent-fg: var(--accent-fg-light);
+
+  /* ステータス */
+  --ok-light: #0f7a4a;
+  --ok-dark: #3fb97c;
+  --warn-light: #b45309;
+  --warn-dark: #f0b44c;
+  --err-light: #c81e1e;
+  --err-dark: #f87171;
+  --info-light: #0369a1;
+  --info-dark: #38bdf8;
+
+  --ok: var(--ok-light);
+  --warn: var(--warn-light);
+  --err: var(--err-light);
+  --info: var(--info-light);
+
+  /* スクロールバー */
+  --scroll-track: light-dark(#e5ebf3, #121822);
+  --scroll-thumb: light-dark(#94a3b8, #4b5d78);
+
+  /* ブロックカテゴリ色 (Scratch 3.0 / scratch-blocks [Apache-2.0] の配色を参考にした高コントラストカラー) */
+  --cat-basic: #FF8C1A;
+  --cat-expr: #59C059;
+  --cat-control: #FFAB19;
+  --cat-type: #774DCB;
+  --cat-func: #FF6680;
+  --cat-pointer: #E64D4D;
+  --cat-memory: #9966FF;
+  --cat-preproc: #64748B;
+  --cat-stdio: #5CB1D6;
+  --cat-graphics: #4C97FF;
+  --cat-input: #38B2AC;
+  --cat-audio: #CF63CF;
+  --cat-raw: #475569;
+
+  /* タイポグラフィ */
+  --font-ui: "Hiragino Maru Gothic ProN", "Rounded Mplus 1c", "Yu Gothic UI", "BIZ UDPGothic", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Code", "JetBrains Mono", "Consolas", "BIZ UDGothic", ui-monospace, monospace;
+
+  /* レイアウト (Scratch 3.0 風: 左パレット広め・右上ステージ常時表示) */
+  --header-h: 50px;
+  --left-w: 336px;
+  --right-w: 356px;
+  --bottom-h: 170px;
+  --splitter: 5px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  @media (prefers-color-scheme: dark) {
+    --bg-app: var(--bg-app-dark);
+    --bg-panel: var(--bg-panel-dark);
+    --bg-panel-alt: var(--bg-panel-alt-dark);
+    --bg-canvas: var(--bg-canvas-dark);
+    --bg-input: var(--bg-input-dark);
+    --bg-hover: var(--bg-hover-dark);
+    --fg-primary: var(--fg-primary-dark);
+    --fg-secondary: var(--fg-secondary-dark);
+    --fg-muted: var(--fg-muted-dark);
+    --border: var(--border-dark);
+    --border-strong: var(--border-strong-dark);
+    --accent: var(--accent-dark);
+    --accent-soft: var(--accent-soft-dark);
+    --accent-fg: var(--accent-fg-dark);
+    --ok: var(--ok-dark);
+    --warn: var(--warn-dark);
+    --err: var(--err-dark);
+    --info: var(--info-dark);
+  }
+
+  @supports (color: light-dark(white, black)) {
+    --bg-app: light-dark(var(--bg-app-light), var(--bg-app-dark));
+    --bg-panel: light-dark(var(--bg-panel-light), var(--bg-panel-dark));
+    --bg-panel-alt: light-dark(var(--bg-panel-alt-light), var(--bg-panel-alt-dark));
+    --bg-canvas: light-dark(var(--bg-canvas-light), var(--bg-canvas-dark));
+    --bg-input: light-dark(var(--bg-input-light), var(--bg-input-dark));
+    --bg-hover: light-dark(var(--bg-hover-light), var(--bg-hover-dark));
+    --fg-primary: light-dark(var(--fg-primary-light), var(--fg-primary-dark));
+    --fg-secondary: light-dark(var(--fg-secondary-light), var(--fg-secondary-dark));
+    --fg-muted: light-dark(var(--fg-muted-light), var(--fg-muted-dark));
+    --border: light-dark(var(--border-light), var(--border-dark));
+    --border-strong: light-dark(var(--border-strong-light), var(--border-strong-dark));
+    --accent: light-dark(var(--accent-light), var(--accent-dark));
+    --accent-soft: light-dark(var(--accent-soft-light), var(--accent-soft-dark));
+    --accent-fg: light-dark(var(--accent-fg-light), var(--accent-fg-dark));
+    --ok: light-dark(var(--ok-light), var(--ok-dark));
+    --warn: light-dark(var(--warn-light), var(--warn-dark));
+    --err: light-dark(var(--err-light), var(--err-dark));
+    --info: light-dark(var(--info-light), var(--info-dark));
+  }
+
+  accent-color: var(--accent);
+  scrollbar-color: var(--scroll-thumb) var(--scroll-track);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  block-size: 100dvb;
+  inline-size: 100%;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--fg-primary);
+  background: var(--bg-app);
+  overflow: hidden;
+}
+
+button,
+input,
+select,
+textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.visually-hidden {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+@supports not (scrollbar-color: auto) {
+  *::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: var(--scroll-thumb);
+    border-radius: 6px;
+  }
+  *::-webkit-scrollbar-track {
+    background: var(--scroll-track);
+  }
+}
