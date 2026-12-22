@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="light dark">
+  <title>CBlocks — かんたんブロック・本物のC言語</title>
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/layout.css">
+  <link rel="stylesheet" href="styles/blocks.css">
+  <link rel="stylesheet" href="styles/panels.css">
+</head>
+<body>
+  <div id="a11y-announcer" class="visually-hidden" aria-live="polite"></div>
+
+  <div class="ide-shell" id="ide-shell" data-left-collapsed="false" data-right-collapsed="false" data-bottom-collapsed="false">
+    <!-- 上部ツールバー -->
+    <header class="topbar" aria-label="CBlocks メインツールバー">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">CB</span>
+        <input
+          type="text"
+          id="project-name-input"
+          class="project-name-input"
+          aria-label="プロジェクト名"
+          value="MyCProject"
+        >
+      </div>
+
+      <nav class="main-tabs" role="tablist" aria-label="ワークスペース切り替え">
+        <button type="button" role="tab" id="tab-files" aria-selected="true" data-main-tab="files">1. コード</button>
+        <button type="button" role="tab" id="tab-assets" aria-selected="false" data-main-tab="assets">2. 画像・音・文字</button>
+        <button type="button" role="tab" id="tab-extensions" aria-selected="false" data-main-tab="extensions">3. 拡張機能</button>
+        <button type="button" role="tab" id="tab-build" aria-selected="false" data-main-tab="build">4. Build &amp; Run</button>
+        <button type="button" role="tab" id="tab-guides" aria-selected="false" data-main-tab="guides">5. ガイド</button>
+      </nav>
+
+      <div class="topbar-spacer"></div>
+
+      <div class="topbar-group">
+        <select id="select-ui-level" class="select-compact" aria-label="ことばの表示モード" title="表示のことばを切り替え">
+          <option value="easy" selected>🌱 やさしい表示</option>
+          <option value="pro">⚙️ C言語モード</option>
+        </select>
+
+        <select id="select-target" class="select-compact" aria-label="ビルドターゲット" title="ビルドターゲット">
+          <option value="wasm">Browser / WASM</option>
+          <option value="native">Native C</option>
+          <option value="freestanding">Freestanding</option>
+        </select>
+
+        <select id="select-cstd" class="select-compact" aria-label="C標準バージョン" title="C標準バージョン">
+          <option value="c11">C11</option>
+          <option value="c17" selected>C17</option>
+          <option value="c23">C23</option>
+        </select>
+
+        <select id="select-mem-mode" class="select-compact" aria-label="メモリ管理モード" title="借りた箱のお片づけモード">
+          <option value="auto">自動お片づけ</option>
+          <option value="assisted">補助あり</option>
+          <option value="manual">手動</option>
+        </select>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" id="btn-run" class="btn btn-run" title="動かしてみる (F5 / Ctrl+Enter)">🚩 うごかす</button>
+        <button type="button" id="btn-stop" class="btn btn-stop" disabled title="動きを止める">🛑 とめる</button>
+        <button type="button" id="btn-build" class="btn" title="ビルド検査を実行">⚙ ビルド</button>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" id="btn-github-import" class="btn" title="GitHubや名作オープンソースCコードを引用する">🌐 GitHub引用</button>
+        <button type="button" id="btn-save-zip" class="btn" title="プロジェクトをZIP保存">ZIP保存</button>
+        <button type="button" id="btn-import-trigger" class="btn" title=".zip / .c / .h を読み込む">読込</button>
+        <input type="file" id="file-import-input" class="visually-hidden" multiple accept=".c,.h,.zip">
+        <select id="select-theme" class="select-compact" aria-label="カラーテーマ">
+          <option value="system">自動</option>
+          <option value="light">あかるい</option>
+          <option value="dark">くらい</option>
+        </select>
+      </div>
+
+      <div class="topbar-group">
+        <button type="button" id="btn-toggle-left" class="btn btn-icon" aria-label="左パネルを開閉" title="左パネルを開閉">◧</button>
+        <button type="button" id="btn-toggle-bottom" class="btn btn-icon" aria-label="下パネルを開閉" title="下パネルを開閉">⬓</button>
+        <button type="button" id="btn-toggle-right" class="btn btn-icon" aria-label="右パネルを開閉" title="右パネルを開閉">◨</button>
+      </div>
+    </header>
+
+    <!-- 左パネル (Scratch 3.0 風): 上にコンパクトなファイル一覧・下に常時表示ブロックパレット -->
+    <aside class="pane pane-left" aria-label="ファイルとブロックパレット">
+      <section class="left-files-dock" aria-label="プロジェクトのファイル">
+        <div id="left-files-panel" class="file-explorer"></div>
+      </section>
+      <section class="left-blocks-dock" aria-label="ブロックパレット">
+        <div id="left-blocks-panel" class="block-toolbox"></div>
+      </section>
+    </aside>
+
+    <div class="splitter splitter-v splitter-l" id="splitter-left" role="separator" aria-orientation="vertical" aria-label="左パネルの幅を調整"></div>
+
+    <!-- 中央パネル: ブロックエディタ / コードエディタ / 各メインタブ -->
+    <main class="pane pane-center" aria-label="メインワークスペース">
+      <!-- 1. Files / コード ビュー -->
+      <section class="view-pane" id="view-files" role="tabpanel" aria-labelledby="tab-files">
+        <div class="editor-toolbar">
+          <div class="segmented" role="group" aria-label="編集モード">
+            <button type="button" data-editor-mode="blocks" aria-pressed="false">🧩 ブロック</button>
+            <button type="button" data-editor-mode="split" aria-pressed="true">分割</button>
+            <button type="button" data-editor-mode="code" aria-pressed="false">💻 Cコード</button>
+          </div>
+          <span id="active-file-label" class="tag">src/main.c</span>
+          <span id="sync-status-pill" class="sync-pill" data-state="synced">● 同期済み</span>
+          <div class="topbar-spacer"></div>
+          <button type="button" id="btn-undo" class="btn btn-icon" title="元に戻す (Ctrl+Z)" aria-label="元に戻す" disabled>↶</button>
+          <button type="button" id="btn-redo" class="btn btn-icon" title="やり直す (Ctrl+Y)" aria-label="やり直す" disabled>↷</button>
+          <button type="button" id="btn-zoom-out" class="btn btn-icon" title="ブロック縮小" aria-label="ブロック縮小">−</button>
+          <span id="zoom-label" style="font-size:11px;min-inline-size:36px;text-align:center;">100%</span>
+          <button type="button" id="btn-zoom-in" class="btn btn-icon" title="ブロック拡大" aria-label="ブロック拡大">＋</button>
+        </div>
+
+        <div class="editor-split" id="editor-split" data-mode="split">
+          <div class="block-pane-wrap">
+            <div class="block-canvas-viewport" id="block-canvas-viewport">
+              <div class="block-canvas-inner" id="block-canvas-inner"></div>
+            </div>
+          </div>
+          <div class="code-pane-wrap">
+            <div class="code-editor-shell">
+              <div class="code-gutter" id="code-gutter" aria-hidden="true"></div>
+              <div class="code-stack" id="code-stack">
+                <pre class="code-highlight" id="code-highlight" aria-hidden="true"></pre>
+                <textarea
+                  id="code-textarea"
+                  class="code-textarea"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  aria-label="Cコードエディタ"
+                ></textarea>
+              </div>
+            </div>
+            <div id="code-error-banner" class="code-error-banner" hidden></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Assets ビュー -->
+      <section class="view-pane" id="view-assets" role="tabpanel" aria-labelledby="tab-assets" hidden>
+        <div id="assets-view-root" class="page-scroll"></div>
+      </section>
+
+      <!-- 3. Extensions ビュー -->
+      <section class="view-pane" id="view-extensions" role="tabpanel" aria-labelledby="tab-extensions" hidden>
+        <div id="extensions-view-root" class="page-scroll"></div>
+      </section>
+
+      <!-- 4. Build & Run ビュー -->
+      <section class="view-pane" id="view-build" role="tabpanel" aria-labelledby="tab-build" hidden>
+        <div id="build-view-root" class="page-scroll"></div>
+      </section>
+
+      <!-- 5. Guides ビュー -->
+      <section class="view-pane" id="view-guides" role="tabpanel" aria-labelledby="tab-guides" hidden>
+        <div id="guides-view-root" class="guides-layout"></div>
+      </section>
+    </main>
+
+    <div class="splitter splitter-v splitter-r" id="splitter-right" role="separator" aria-orientation="vertical" aria-label="右パネルの幅を調整"></div>
+
+    <!-- 右パネル (Scratch 3.0 風): 上に常時表示ステージ + 下に説明・設定 / 借りた箱ペア -->
+    <aside class="pane pane-right" aria-label="ステージとブロックのせつめい">
+      <section class="stage-dock" aria-label="実行ステージ">
+        <div class="stage-dock-header">
+          <div class="stage-dock-controls">
+            <button type="button" id="btn-stage-run" class="btn btn-run" title="ステージを動かす">🚩 うごかす</button>
+            <button type="button" id="btn-stage-stop" class="btn btn-stop" disabled title="ステージを止める">🛑 とめる</button>
+          </div>
+          <span id="stage-resolution" style="font-size:11px;color:var(--fg-muted);">640 × 400</span>
+        </div>
+        <div class="stage-canvas-frame">
+          <canvas id="stage-canvas" width="640" height="400" tabindex="0" aria-label="CBlocks 描画実行ステージ"></canvas>
+        </div>
+        <div class="stage-status-bar">
+          <span id="stage-input-status">マウス: (0, 0) | フォーカス: 外</span>
+        </div>
+      </section>
+
+      <section class="right-tabs-dock" aria-label="ブロック設定と借りた箱ペア">
+        <div class="panel-tabs" role="tablist" aria-label="右パネル切り替え">
+          <button type="button" role="tab" id="rtab-inspector" aria-selected="true" data-right-tab="inspector">💡 せつめい・設定</button>
+          <button type="button" role="tab" id="rtab-memory" aria-selected="false" data-right-tab="memory">🎒 借りた箱ペア</button>
+        </div>
+        <div class="pane-body">
+          <div id="right-inspector-panel" class="inspector-wrap"></div>
+          <div id="right-memory-panel" class="inspector-wrap" hidden></div>
+        </div>
+      </section>
+    </aside>
+
+    <div class="splitter splitter-h splitter-b" id="splitter-bottom" role="separator" aria-orientation="horizontal" aria-label="下パネルの高さを調整"></div>
+
+    <!-- 下部パネル: コンソール / エラー・安全性検査 / ビルドログ / 箱とスペースの状態 -->
+    <section class="pane pane-bottom" aria-label="出力と診断パネル">
+      <div class="panel-tabs" role="tablist" aria-label="下部パネル切り替え">
+        <button type="button" role="tab" id="btab-console" aria-selected="true" data-bottom-tab="console">💬 コンソール</button>
+        <button type="button" role="tab" id="btab-diag" aria-selected="false" data-bottom-tab="diag">
+          ⚠ チェック <span id="diag-badge" class="badge-count">0</span>
+        </button>
+        <button type="button" role="tab" id="btab-buildlog" aria-selected="false" data-bottom-tab="buildlog">ビルドログ</button>
+        <button type="button" role="tab" id="btab-memview" aria-selected="false" data-bottom-tab="memview">🎒 借りた箱・スペース</button>
+        <div class="panel-tabs-actions">
+          <button type="button" id="btn-clear-console" class="btn btn-ghost btn-icon" title="ログをクリア" aria-label="ログをクリア">✕</button>
+        </div>
+      </div>
+      <div class="pane-body">
+        <div id="bottom-console-panel"><pre id="console-output" class="console-out"></pre></div>
+        <div id="bottom-diag-panel" hidden></div>
+        <div id="bottom-buildlog-panel" hidden><pre id="buildlog-output" class="console-out"></pre></div>
+        <div id="bottom-memview-panel" hidden></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 汎用モーダル確認ダイアログ (<dialog> ネイティブ使用) -->
+  <dialog id="app-dialog" aria-labelledby="app-dialog-title">
+    <h1 id="app-dialog-title">確認</h1>
+    <div id="app-dialog-body"></div>
+    <form method="dialog" class="dialog-actions" id="app-dialog-actions">
+      <button type="submit" value="cancel" class="btn" autofocus>キャンセル</button>
+      <button type="submit" value="confirm" class="btn btn-primary" id="app-dialog-confirm-btn">OK</button>
+    </form>
+  </dialog>
+
+  <!-- 入力ダイアログ (ファイル・フォルダ新規作成/リネーム用) -->
+  <dialog id="prompt-dialog" aria-labelledby="prompt-dialog-title">
+    <h1 id="prompt-dialog-title">入力</h1>
+    <form method="dialog" id="prompt-dialog-form" style="display:flex;flex-direction:column;gap:10px;">
+      <label id="prompt-dialog-label" for="prompt-dialog-input" style="font-size:12px;color:var(--fg-secondary);"></label>
+      <input type="text" id="prompt-dialog-input" required style="padding:6px 8px;border:1px solid var(--border);border-radius:4px;background:var(--bg-input);" autofocus>
+      <div class="dialog-actions">
+        <button type="button" class="btn" id="prompt-dialog-cancel">キャンセル</button>
+        <button type="submit" value="ok" class="btn btn-primary">決定</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- GitHub & オープンソース Cコード引用ダイアログ -->
+  <dialog id="github-import-dialog" aria-labelledby="gh-import-title" style="max-inline-size:min(760px,94dvw);">
+    <h1 id="gh-import-title">🌐 GitHub・オープンソース Cコード引用</h1>
+    <p style="margin:0;font-size:12px;color:var(--fg-secondary);">
+      GitHub の <code>.c</code> / <code>.h</code> ファイル URL を読み込んで自動でブロックにできます。また、下の名作サンプルをワンクリックで引用してすぐ遊べます！
+    </p>
+
+    <div class="card">
+      <div class="card-title">GitHub URL から引用して読み込む</div>
+      <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;">
+        <input
+          type="url"
+          id="gh-import-url"
+          placeholder="https://github.com/owner/repo/blob/main/example.c"
+          style="flex:1;min-inline-size:240px;padding:6px 8px;border:1px solid var(--border);border-radius:6px;background:var(--bg-input);"
+        >
+        <button type="button" id="btn-gh-fetch" class="btn btn-primary">読み込んでブロック化</button>
+      </div>
+      <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--fg-secondary);cursor:pointer;">
+        <input type="checkbox" id="gh-import-cite" checked>
+        コードの先頭に「引用元 (Source)」コメントを自動で入れる
+      </label>
+      <div id="gh-import-status" style="font-size:11.5px;"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">すぐ動かせる！名作＆オープンソース Cコード引用ギャラリー</div>
+      <div id="gh-gallery-root" class="gh-gallery-grid"></div>
+    </div>
+
+    <form method="dialog" class="dialog-actions">
+      <button type="submit" value="close" class="btn">閉じる</button>
+    </form>
+  </dialog>
+
+  <!-- ブロックコンテキストメニュー ([popover]) -->
+  <div id="block-ctx-menu" popover>
+    <div class="ctx-menu-list" role="menu" aria-label="ブロック操作">
+      <button type="button" data-ctx-action="move-up">↑ 上へ移動</button>
+      <button type="button" data-ctx-action="move-down">↓ 下へ移動</button>
+      <button type="button" data-ctx-action="duplicate">複製</button>
+      <button type="button" data-ctx-action="toggle-memory-mode" id="ctx-toggle-mem" hidden>自動/手動お片づけを切替</button>
+      <button type="button" data-ctx-action="delete" class="danger">削除</button>
+    </div>
+  </div>
+
+  <!-- ビジュアルカラーパレット ([popover]) -->
+  <div id="color-palette-popover" popover></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
