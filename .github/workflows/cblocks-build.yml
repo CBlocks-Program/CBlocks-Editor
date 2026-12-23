@@ -148,7 +148,8 @@ jobs:
       - name: Install clang / lld / QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld qemu-system-misc
+          sudo apt-get install -y clang lld qemu-system-riscv64 || sudo apt-get install -y clang lld qemu-system-misc
+          command -v qemu-system-riscv64
       - name: Build freestanding kernel
         run: |
           P="${{ inputs.project_dir || 'examples/baremetal' }}"
@@ -162,8 +163,11 @@ jobs:
         run: |
           set +e
           timeout 30 qemu-system-riscv64 -machine virt -m 128M -nographic -bios none -kernel dist/kernel.elf | tee dist/run.log
-          echo "qemu exit: ${PIPESTATUS[0]}" | tee -a dist/run.log
+          RC=${PIPESTATUS[0]}
+          echo "qemu exit: $RC" | tee -a dist/run.log
           { echo '### Bare-metal output'; echo '```'; cat dist/run.log; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+          # 0 = プログラムが exit(0) で正常終了 (QEMU の sifive_test 経由)
+          [ "$RC" -eq 0 ]
       - uses: actions/upload-artifact@v4
         with:
           name: cblocks-baremetal-riscv64
