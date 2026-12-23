@@ -43,7 +43,13 @@ jobs:
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'wasm-emscripten') || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
       - uses: mymindstorm/setup-emsdk@v14
       - name: Emscripten (clang -> WebAssembly)
         run: |
@@ -61,7 +67,13 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'wasm-clang-wasi' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
       - uses: bytecodealliance/actions/wasmtime/setup@v1
       - name: wasi-sdk (clang --target=wasm32-wasi)
         run: |
@@ -82,7 +94,13 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'linux-gcc' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
       - run: |
           P="${{ inputs.project_dir }}"
           mkdir -p dist
@@ -97,7 +115,13 @@ jobs:
     if: ${{ github.event_name == 'workflow_dispatch' && inputs.target == 'windows-mingw' }}
     runs-on: windows-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
       - shell: bash
         run: |
           P="${{ inputs.project_dir }}"
@@ -114,7 +138,13 @@ jobs:
     if: ${{ (github.event_name == 'workflow_dispatch' && inputs.target == 'baremetal-riscv64') || github.event_name == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout (SHA-256 repository)
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}"
+          git fetch --depth=1 origin "${GITHUB_SHA}"
+          git checkout --detach FETCH_HEAD
       - name: Install clang / lld / QEMU
         run: |
           sudo apt-get update
