@@ -33,6 +33,10 @@ on:
 permissions:
   contents: read
 
+defaults:
+  run:
+    shell: bash -eo pipefail {0}
+
 env:
   TARGET: ${{ inputs.target || 'baremetal-riscv64' }}
   PROJECT: ${{ inputs.project_dir || (inputs.target == '' && 'examples/baremetal') || 'examples/baremetal' }}
@@ -57,6 +61,7 @@ jobs:
           mkdir -p dist
           emcc -std=${STD} -O2 -I"$P/include" $(find "$P/src" -name '*.c') \
             -sENVIRONMENT=web,node -sALLOW_MEMORY_GROWTH=1 -o dist/app.js
+          echo '{"type":"commonjs"}' > dist/package.json
           node dist/app.js | tee dist/run.log
       - uses: actions/upload-artifact@v4
         with:
@@ -148,7 +153,7 @@ jobs:
       - name: Install clang / lld / QEMU
         run: |
           sudo apt-get update
-          sudo apt-get install -y clang lld qemu-system-riscv64 || sudo apt-get install -y clang lld qemu-system-misc
+          sudo apt-get install -y clang lld qemu-system-riscv || sudo apt-get install -y clang lld qemu-system-riscv64 || sudo apt-get install -y clang lld qemu-system-misc
           command -v qemu-system-riscv64
       - name: Build freestanding kernel
         run: |
